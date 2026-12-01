@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نقش استودیو · Naqsh Studio</title>
+  <meta name="description" content="استودیوی خلاقیت هوش مصنوعی رایگان و اوپن — تولید و ویرایش تصویر، حذف پس‌زمینه، ساخت گیف و دستیار هوشمند." />
+  <link rel="preconnect" href="https://image.pollinations.ai" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <!-- ===== Top bar ===== -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo">✨</span>
+      <div class="brand-text">
+        <strong>نقش</strong>
+        <small id="brandSub">Naqsh Studio · استودیوی خلاقیت هوش مصنوعی رایگان</small>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <select id="langSelect" class="lang-select" title="زبان / Language">
+        <option value="fa">🇮🇷 فارسی</option>
+        <option value="en">🇬🇧 English</option>
+        <option value="ar">🇸🇦 العربية</option>
+        <option value="tr">🇹🇷 Türkçe</option>
+        <option value="de">🇩🇪 Deutsch</option>
+        <option value="fr">🇫🇷 Français</option>
+        <option value="es">🇪🇸 Español</option>
+        <option value="ru">🇷🇺 Русский</option>
+        <option value="zh">🇨🇳 中文</option>
+        <option value="ja">🇯🇵 日本語</option>
+      </select>
+      <button class="icon-btn" id="settingsBtn" title="تنظیمات ویدیو">⚙️</button>
+      <button class="icon-btn" id="accountBtn" title="حساب کاربری">👤 <span id="accountName"></span></button>
+    </div>
+  </header>
+
+  <!-- ===== Hero ===== -->
+  <section class="hero">
+    <h1 id="heroTitle">استودیو خلاقیتت رو با هوش مصنوعی بساز</h1>
+    <p id="heroSub">بدون کلید API، بدون اشتراک، بدون محدودیت دسکتاپ — همه‌چیز اوپن و رایگان، روی هر مرورگری.</p>
+    <div class="hero-badges">
+      <span class="badge" data-i18n="badgeFree">🆓 ۱۰۰٪ رایگان</span>
+      <span class="badge" data-i18n="badgeOpen">🔓 اوپن‌سورس</span>
+      <span class="badge" data-i18n="badgeWeb">🌐 وب‌محور</span>
+      <span class="badge" data-i18n="badgeTools">🎨 چندمدل</span>
+    </div>
+  </section>
+
+  <!-- ===== Tabs ===== -->
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="studio">🎨 تولید تصویر</button>
+    <button class="tab" data-tab="render">🏛️ رندر از عکس</button>
+    <button class="tab" data-tab="enhancer">✏️ بهبود پرامپت</button>
+    <button class="tab" data-tab="bgremover">🧹 حذف پس‌زمینه</button>
+    <button class="tab" data-tab="gif">🎞️ سازنده گیف</button>
+    <button class="tab" data-tab="video">🎬 تولید ویدیو</button>
+    <button class="tab" data-tab="chat">💬 دستیار</button>
+    <button class="tab" data-tab="gallery">🖼️ گالری</button>
+  </nav>
+
+  <main class="container">
+
+    <!-- ================= STUDIO ================= -->
+    <section class="panel active" id="panel-studio">
+      <div class="grid-2">
+        <div class="card form-card">
+          <label class="field">
+            <span id="lblPrompt">پرامپت (توصیف تصویر)</span>
+            <textarea id="studioPrompt" rows="4" placeholder="مثلاً: گربه‌ای فضایی با چشمان نئونی روی سیاره‌ای بنفش، نورپردازی سینمایی"></textarea>
+          </label>
+          <label class="field">
+            <span id="lblNeg">پرامپت منفی (چیزهایی که نمی‌خوای)</span>
+            <input id="studioNeg" type="text" placeholder="مثلاً: تار، بدفرم، متن، کپشن" />
+          </label>
+          <div class="row">
+            <label class="field">
+              <span id="lblModel">مدل</span>
+              <select id="studioModel"></select>
+            </label>
+            <label class="field">
+              <span id="lblRatio">اندازه</span>
+              <select id="studioRatio">
+                <option value="1024x1024">مربع ۱:۱</option>
+                <option value="1344x768">عریض ۱۶:۹</option>
+                <option value="768x1344">عمودی ۹:۱۶</option>
+                <option value="1152x896">چهارگوش ۴:۳</option>
+                <option value="896x1152">پرتره ۳:۴</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <label class="field">
+              <span id="lblSeed">سید (برای تکرارپذیری، خالی=تصادفی)</span>
+              <input id="studioSeed" type="text" inputmode="numeric" placeholder="مثلاً 12345" />
+            </label>
+            <label class="field">
+              <span id="lblCount">تعداد (۱ تا ۴)</span>
+              <input id="studioCount" type="number" min="1" max="4" value="1" />
+            </label>
+          </div>
+          <label class="check">
+            <input id="studioEnhance" type="checkbox" /> <span id="lblEnhance">بهبود خودکار پرامپت توسط مدل</span>
+          </label>
+          <div class="actions">
+            <button class="primary-btn" id="genBtn">🚀 تولید تصویر</button>
+            <button class="secondary-btn" id="genRandomBtn">🎲 ایده تصادفی</button>
+          </div>
+          <p class="hint" id="studioHint">تصاویر با سرویس رایگان Pollinations ساخته می‌شن. اولین بار ممکنه چند ثانیه طول بکشه.</p>
+        </div>
+        <div class="card result-card">
+          <div class="result-head">
+            <span id="studioStatus">نتیجه اینجا نمایش داده می‌شه</span>
+            <button class="mini-btn" id="downloadAllBtn" style="display:none">⬇️ دانلود همه (ZIP)</button>
+          </div>
+          <div class="result-grid" id="studioResults"></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Image-to-image: public SDXL Turbo with explicit external-upload consent. -->
+    <section class="panel" id="panel-render">
+      <div class="render-intro"><h2 id="renderTitle">رندر عکس خام با پرامپت</h2><p class="hint" id="renderIntro">عکس ماکت، مدل سه‌بعدی یا طرح خودت را انتخاب کن؛ متریال، نور و محیط دلخواهت را بنویس.</p></div>
+      <div class="grid-2">
+        <div class="card form-card">
+          <label class="render-drop" id="renderDrop" for="renderFile">
+            <span id="renderUpload">📷 انتخاب عکس خام یا کشیدن و رهاکردن</span>
+            <small id="renderFormats">JPG / PNG / WebP · حداکثر ۱۰ مگابایت</small>
+            <input id="renderFile" type="file" accept="image/jpeg,image/png,image/webp" />
+          </label>
+          <div id="renderSourceWrap" hidden>
+            <img id="renderSource" class="preview-img render-source" alt="عکس ورودی" />
+            <div class="render-meta"><span id="renderFileInfo"></span><button class="mini-btn" id="renderRemove" type="button">حذف عکس</button></div>
+          </div>
+          <label class="field"><span id="renderPromptLabel">متریال، نور و محیط دلخواه</span><textarea id="renderPrompt" maxlength="1200" rows="4" placeholder="فرم و زاویه حفظ شود؛ بتن اکسپوز، چوب گردو، نور گرم غروب، محوطه سبز، رندر معماری واقع‌گرایانه"></textarea></label>
+          <div class="render-presets">
+            <button class="mini-btn" type="button" data-render-preset="architecture" id="renderPresetArch">🏛️ معماری واقع‌گرایانه</button>
+            <button class="mini-btn" type="button" data-render-preset="product" id="renderPresetProduct">💡 رندر محصول</button>
+            <button class="mini-btn" type="button" data-render-preset="interior" id="renderPresetInterior">🛋️ فضای داخلی</button>
+          </div>
+          <label class="field"><span><span id="renderStrengthLabel">میزان تغییر</span> <output id="renderStrengthValue" for="renderStrength">۶۰٪</output></span><input id="renderStrength" type="range" min="10" max="85" step="5" value="60" /><small class="hint" id="renderStrengthHint">کمتر: نزدیک‌تر به عکس ورودی · بیشتر: تغییر خلاقانه‌تر. حفظ دقیق فرم تضمین نمی‌شود.</small></label>
+          <label class="check"><input id="renderKeep" type="checkbox" checked /><span id="renderKeepLabel">درخواست حفظ فرم و زاویه دوربین در پرامپت</span></label>
+          <div class="render-notice">
+            <strong id="renderProviderLabel">رایگان و بدون کلید · SDXL Turbo</strong>
+            <p id="renderProviderNote">سرویس عمومی Hugging Face؛ خروجی پایه ۵۱۲ پیکسل است و ممکن است صف داشته باشد. برای تغییر هندسه دقیق یا رندر مهندسی مناسب نیست. پرامپت انگلیسی نتیجه بهتری دارد.</p>
+            <label class="check"><input id="renderConsent" type="checkbox" /><span id="renderConsentLabel">موافقم نسخه کوچک‌شده عکس و پرامپت به سرویس عمومی بیرونی ارسال شود. ممکن است آنجا نگه‌داری شود؛ عکس محرمانه نمی‌فرستم.</span></label>
+          </div>
+          <button class="primary-btn" id="renderRun" disabled>✨ رندر از عکس</button>
+          <p class="hint" id="renderPrivacy">انتخاب عکس به‌تنهایی آپلودش نمی‌کند. فقط با زدن دکمه رندر ارسال می‌شود. عکس اصلی خودکار در گالری ذخیره نمی‌شود.</p>
+        </div>
+        <div class="card result-card render-result-card">
+          <div class="result-head"><span id="renderStatus" role="status" aria-live="polite">عکس و توضیحت را وارد کن.</span><span class="render-pill" id="renderModelTag">Image → Image</span></div>
+          <div id="renderProgress" hidden><div class="render-progress-bar"></div><p class="hint" id="renderElapsed"></p></div>
+          <div class="preview-wrap render-empty" id="renderEmpty"><div><span class="render-empty-icon">◈</span><p id="renderEmptyText">نتیجه رندر عکس تو اینجا نمایش داده می‌شود.</p></div></div>
+          <div id="renderOutputWrap" hidden>
+            <div class="render-compare" id="renderCompare">
+              <img id="renderAfter" alt="نتیجه رندر" />
+              <div class="render-before" id="renderBeforeClip"><img id="renderBefore" alt="عکس خام" /></div>
+              <div class="render-divider" id="renderDivider"></div>
+              <span class="render-compare-label render-label-before" id="renderBeforeLabel">عکس خام</span><span class="render-compare-label render-label-after" id="renderAfterLabel">رندر</span>
+            </div>
+            <label class="field render-compare-control"><span id="renderCompareLabel">مقایسه قبل و بعد</span><input id="renderCompareRange" type="range" min="0" max="100" value="50" /></label>
+            <div class="actions"><button class="secondary-btn" id="renderDownload">⬇️ دانلود رندر</button><button class="secondary-btn" id="renderSave">💾 ذخیره در گالری</button></div>
+            <details class="render-used"><summary id="renderUsedPromptLabel">پرامپت استفاده‌شده</summary><p id="renderUsedPrompt" dir="ltr"></p></details>
+            <p class="hint" id="renderOutputNote">خروجی مولد هوش مصنوعی است؛ جزئیات و فرم را بررسی کن. دانلود با ابعاد واقعی خروجی است، نه بزرگ‌نمایی ساختگی.</p>
+          </div>
+          <p class="hint" id="renderError" role="alert"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ENHANCER ================= -->
+    <section class="panel" id="panel-enhancer">
+      <div class="grid-2">
+        <div class="card form-card">
+          <label class="field">
+            <span id="lblEnIdea">ایده کوتاهت رو بنویس</span>
+            <textarea id="enIdea" rows="4" placeholder="مثلاً: پوستر فستیوال موسیقی تابستانی"></textarea>
+          </label>
+          <label class="field">
+            <span id="lblEnStyle">سبک</span>
+            <select id="enStyle">
+              <option value="photorealistic">عکس‌واقع‌گرایانه</option>
+              <option value="cinematic">سینمایی</option>
+              <option value="anime">انیمه</option>
+              <option value="3d render">رندر ۳بعدی</option>
+              <option value="oil painting">نقاشی رنگ روغن</option>
+              <option value="cyberpunk">سایبرپانک</option>
+              <option value="minimal flat illustration">ایلوستریشن مسطح مینیمال</option>
+            </select>
+          </label>
+          <div class="actions">
+            <button class="primary-btn" id="enBtn">✨ تبدیل به پرامپت حرفه‌ای</button>
+          </div>
+          <p class="hint" id="enHint">خروجی رو می‌تونی مستقیم بفرستی به بخش تولید تصویر.</p>
+        </div>
+        <div class="card result-card">
+          <div class="result-head"><span id="enStatus">پرامپت حرفه‌ای اینجا ظاهر می‌شه</span></div>
+          <textarea id="enResult" class="result-text" readonly placeholder="..."></textarea>
+          <div class="actions">
+            <button class="secondary-btn" id="enCopyBtn">📋 کپی</button>
+            <button class="secondary-btn" id="enUseBtn">➡️ ببر به تولید تصویر</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= BG REMOVER ================= -->
+    <section class="panel" id="panel-bgremover">
+      <div class="grid-2">
+        <div class="card form-card">
+          <label class="field">
+            <span id="lblBgFile">عکست رو انتخاب کن</span>
+            <input id="bgFile" type="file" accept="image/*" />
+          </label>
+          <div class="actions">
+            <button class="primary-btn" id="bgBtn" disabled>🧹 حذف پس‌زمینه</button>
+          </div>
+          <p class="hint" id="bgHint">این ابزار کاملاً روی مرورگر شما و با مدل اوپن اجرا می‌شه (بدون آپلود). بار اول مدل ~۴۰ مگابایت دانلود می‌شه.</p>
+          <div class="preview-wrap"><img id="bgOriginal" class="preview-img" alt="" style="display:none" /></div>
+        </div>
+        <div class="card result-card">
+          <div class="result-head"><span id="bgStatus">نتیجه بدون پس‌زمینه اینجا نمایش داده می‌شه</span></div>
+          <div class="preview-wrap checker"><img id="bgResult" class="preview-img" alt="" style="display:none" /></div>
+          <div class="actions">
+            <button class="secondary-btn" id="bgDownloadBtn" style="display:none">⬇️ دانلود PNG</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GIF MAKER ================= -->
+    <section class="panel" id="panel-gif">
+      <div class="grid-2">
+        <div class="card form-card">
+          <label class="field">
+            <span id="lblGifPrompt">پرامپت (ثابت برای همه فریم‌ها)</span>
+            <textarea id="gifPrompt" rows="3" placeholder="مثلاً: منظره کوهستانی در طلوع آفتاب"></textarea>
+          </label>
+          <div class="row">
+            <label class="field">
+              <span id="lblGifFrames">تعداد فریم</span>
+              <input id="gifFrames" type="number" min="2" max="10" value="5" />
+            </label>
+            <label class="field">
+              <span id="lblGifDelay">فاصله (ms)</span>
+              <input id="gifDelay" type="number" min="100" max="2000" value="500" />
+            </label>
+          </div>
+          <label class="field">
+            <span id="lblGifModel">مدل</span>
+            <select id="gifModel"></select>
+          </label>
+          <div class="actions">
+            <button class="primary-btn" id="gifGenBtn">🎞️ ساخت فریم‌ها</button>
+            <button class="secondary-btn" id="gifMakeBtn" disabled>🧷 ساخت گیف</button>
+          </div>
+          <p class="hint" id="gifHint">هر فریم با سید متفاوت ساخته می‌شه تا انیمیشن نرمی داشته باشی.</p>
+        </div>
+        <div class="card result-card">
+          <div class="result-head"><span id="gifStatus">فریم‌ها اینجا ظاهر می‌شن</span></div>
+          <div class="gif-frames" id="gifFramesBox"></div>
+          <div class="preview-wrap"><img id="gifResult" class="preview-img" alt="" style="display:none" /></div>
+          <div class="actions">
+            <button class="secondary-btn" id="gifDownloadBtn" style="display:none">⬇️ دانلود گیف</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIDEO ================= -->
+    <section class="panel" id="panel-video">
+      <div class="grid-2">
+        <div class="card form-card">
+          <label class="field">
+            <span id="lblVidPrompt">توصیف صحنه (متن به ویدیو)</span>
+            <textarea id="vidPrompt" rows="3" placeholder="مثلاً: دوربین آرام روی شهر سایبرپانک زیر باران حرکت می‌کند، نور نئون"></textarea>
+          </label>
+          <div class="row">
+            <label class="field">
+              <span id="lblVidModel">مدل</span>
+              <select id="vidModel"></select>
+            </label>
+            <label class="field">
+              <span id="lblVidSize">اندازه</span>
+              <select id="vidSize">
+                <option value="512x512">مربع ۱:۱</option>
+                <option value="768x432">عریض ۱۶:۹</option>
+                <option value="432x768">عمودی ۹:۱۶</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <label class="field">
+              <span id="lblVidFrames">تعداد فریم (۶ تا ۲۴)</span>
+              <input id="vidFrames" type="number" min="6" max="24" value="12" />
+            </label>
+            <label class="field">
+              <span id="lblVidFps">سرعت (FPS)</span>
+              <input id="vidFps" type="number" min="2" max="15" value="8" />
+            </label>
+          </div>
+          <label class="field">
+            <span id="lblVidMotion">حرکت بین فریم‌ها</span>
+            <select id="vidMotion">
+              <option value="seed">تغییر سید (انتقال نرم)</option>
+              <option value="zoom">زوم تدریجی</option>
+              <option value="pan">پان افقی</option>
+            </select>
+          </label>
+          <label class="field">
+            <span id="lblVidMode">حالت تولید</span>
+            <select id="vidMode">
+              <option value="free">رایگان (فریم‌های هوشمند)</option>
+              <option value="pro">حرفه‌ای (با کلید API)</option>
+            </select>
+          </label>
+          <div class="actions">
+            <button class="primary-btn" id="vidGenBtn">🎬 ساخت فریم‌ها</button>
+            <button class="secondary-btn" id="vidMakeBtn" disabled>🎞️ تبدیل به ویدیو</button>
+          </div>
+          <p class="hint" id="vidHint">هر فریم یک تصویر هوشمند رایگانه (بدون کلید). بعد فریم‌ها در مرورگر به ویدیوی واقعی تبدیل می‌شن. اگر مرورگرت WebCodecs نداشت، خروجی گیف می‌شه.</p>
+        </div>
+        <div class="card result-card">
+          <div class="result-head"><span id="vidStatus">فریم‌ها اینجا ظاهر می‌شن</span></div>
+          <div class="gif-frames" id="vidFramesBox"></div>
+          <div class="preview-wrap"><video id="vidResult" class="preview-img" controls style="display:none"></video></div>
+          <div class="actions">
+            <button class="secondary-btn" id="vidDownloadBtn" style="display:none">⬇️ دانلود ویدیو</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CHAT ================= -->
+    <section class="panel" id="panel-chat">
+      <div class="card chat-card">
+        <div class="chat-head">
+          <span id="chatTitle">💬 دستیار خلاقیت نقش</span>
+          <select id="chatModel" class="mini-select"></select>
+        </div>
+        <div class="chat-box" id="chatBox"></div>
+        <div class="chat-input">
+          <textarea id="chatInput" rows="2" placeholder="سوال بپرس یا ایده بگیر... (Enter برای ارسال)"></textarea>
+          <button class="primary-btn" id="chatSend">ارسال</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GALLERY ================= -->
+    <section class="panel" id="panel-gallery">
+      <div class="gallery-head">
+        <h2 id="galleryTitle">گالری من</h2>
+        <button class="secondary-btn" id="galleryUpload">☁️ انتقال گالری محلی به حساب</button>
+        <button class="secondary-btn" id="galleryClear">🗑️ پاک کردن همه</button>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+      <p class="hint" id="galleryEmpty">هنوز چیزی ذخیره نکردی. وقتی تصویری تولید یا دانلود می‌کنی، اینجا می‌مونه (روی همین دستگاه).</p>
+    </section>
+
+  </main>
+
+  <!-- ===== Settings modal (pro video) ===== -->
+  <div role="dialog" aria-modal="true" class="modal" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="settingsTitle">تنظیمات ویدیوی حرفه‌ای</h3>
+        <button class="x" data-close="settingsModal">✕</button>
+      </div>
+      <p class="hint" id="settingsHint">برای ویدیوی حرفه‌ای (مثل Veo / Kling) کلید API ارائه‌دهنده‌ت رو وارد کن. اطلاعات فقط روی مرورگر/سرور خودت ذخیره می‌شه و جابه‌جا نمی‌شه.</p>
+      <label class="field"><span id="lblVidProvider">ارائه‌دهنده</span>
+        <select id="vidProvider">
+          <option value="">— غیرفعال (رایگان) —</option>
+          <option value="fal">fal.ai (Veo / Kling)</option>
+          <option value="replicate">Replicate</option>
+          <option value="custom">سفارشی (Custom)</option>
+        </select>
+      </label>
+      <label class="field"><span id="lblVidEndpoint">آدرس Endpoint</span><input id="vidEndpoint" placeholder="https://..." /></label>
+      <label class="field"><span id="lblVidKey">کلید API</span><input id="vidKey" type="password" placeholder="sk-..." /></label>
+      <label class="field"><span id="lblVidTpl">قالب درخواست (JSON — {prompt} {seed} {w} {h} {sec})</span><textarea id="vidTpl" rows="4" placeholder='{"prompt":"{prompt}"}'></textarea></label>
+      <label class="field"><span id="lblVidResp">مسیر ویدیو در پاسخ (dot path)</span><input id="vidResp" placeholder="data.url یا video.url" /></label>
+      <div class="actions"><button class="primary-btn" id="settingsSave">💾 ذخیره تنظیمات</button></div>
+    </div>
+  </div>
+
+  <!-- ===== Account modal ===== -->
+  <div role="dialog" aria-modal="true" class="modal" id="accountModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="accountTitle">حساب کاربری</h3>
+        <button class="x" data-close="accountModal">✕</button>
+      </div>
+      <div id="accountForm">
+        <label class="field"><span id="lblUsername">نام کاربری</span><input id="accUser" placeholder="username" /></label>
+        <label class="field"><span id="lblPassword">رمز عبور</span><input id="accPass" type="password" placeholder="••••••" /></label>
+        <div class="actions">
+          <button class="primary-btn" id="accLogin">ورود</button>
+          <button class="secondary-btn" id="accSignup">ثبت‌نام</button>
+        </div>
+        <p class="hint" id="accStatus"></p>
+      </div>
+      <div id="accountInfo" style="display:none">
+        <p id="accWelcome"></p>
+        <div class="actions"><button class="secondary-btn" id="accLogout">خروج از حساب</button></div>
+      </div>
+      <p class="hint" id="accNote">با ورود، گالری‌ت روی سرور (ابری) ذخیره می‌شه و در هر دستگاهی با همین حساب در دسترسه. بدون حساب، گالری فقط روی همین دستگاه ذخیره می‌شه.</p>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span id="footerCredit">ساخته‌شده با ❤️ روی Arena · قدرت‌گرفته از مدل‌های اوپن و رایگان</span>
+    <span id="footerNote">نقش استودیو — جایگزین رایگان و وب‌محور برای استودیوهای دسکتاپ</span>
+  </footer>
+
+  <!-- toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- ===== Libraries (free CDN) ===== -->
+  <!-- @imgly/background-removal is loaded on demand as an ES module inside app.js -->
+  <script src="/static/vendor/gif.js"></script>
+  <script src="/static/vendor/jszip.min.js"></script>
+  <script src="/static/js/locales.js"></script>
+  <script src="/static/js/features.js"></script>
+  <script src="/static/js/render-locales.js"></script>
+  <script src="/static/js/render.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
