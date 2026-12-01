@@ -1,0 +1,5 @@
+naqsh.db*
+__pycache__
+.git
+*.zip
+tests

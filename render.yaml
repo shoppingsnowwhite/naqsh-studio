@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: naqsh-studio
+    runtime: python
+    plan: free
+    buildCommand: python -m py_compile server.py img2img_service.py
+    startCommand: python server.py --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"
